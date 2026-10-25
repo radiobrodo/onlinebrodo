@@ -1,0 +1,686 @@
+:root {
+    --navtextcolor: #DB1F26;
+    --bordercolor: transparent;
+
+    /* Fluid type scale: clamp(min, floor + growth·vw, max).
+       Sizes grow smoothly with viewport width instead of snapping at 768px.
+       Tune the min/max on any line to taste; the middle term controls the rate. */
+    --fs-nav:     clamp(1.6rem, 0.2rem + 2.3vw, 3.6rem);   /* main menu links */
+    --fs-player:  clamp(1.35rem, 0.8rem + 1.8vw, 2.5rem);  /* now-playing text */
+    --fs-heading: clamp(1.8rem, 1rem + 2.2vw, 3rem);       /* page <h2> titles */
+    --fs-body:    clamp(0.875rem, 0.2rem + 0.95vw, 1.375rem); /* about paragraph */
+    --fs-card:    clamp(1rem, 0.9rem + 0.5vw, 1.3rem);     /* card + schedule text */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background-image: url('/pictures/background.webp');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+p {
+    margin: 0;
+}
+
+#app-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 100vh;
+    padding: 45px 50px 40px 30px;
+    z-index: 2;
+}
+
+#home-view {
+    display: grid;
+    grid-template-areas:    "logo info"
+                            "logo schedule";
+}
+
+#brand-logo {
+    grid-area: "logo";
+    width: 50%; 
+    max-width: min(600px, 50vh);    
+}
+
+.past-shows-box {
+    grid-area: schedule
+}
+
+.responsive-img {
+    width: 130%;
+    height: auto;
+    display: block;
+}
+
+#info-box {
+    grid-area: "info";
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; 
+    text-align: right; 
+    gap: 10px;
+    width: 50%;
+    border: 1px solid var(--bordercolor);
+    font-size: var(--fs-player);
+    font-family: 'Castoro';
+    letter-spacing: 15%;
+}
+.icon-button {
+    width: 60px; 
+    height: 60px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    background-image: url('/pictures/play.png'); 
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: transform 0.1s ease-in-out;
+}
+
+.icon-button:active {
+    transform: scale(0.95);
+}
+
+.icon-button.is-playing {
+    background-image: url('/pictures/pause.png'); 
+}
+
+.player-top-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end; 
+    gap: 15px;
+    font-weight: 900;
+}
+
+#social-links {
+    opacity: 0.8;
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    margin-top: -30px;
+    margin-bottom: 10px;
+}
+
+#social-links img {
+    width: 48px;
+    height: 48px;
+    transition: transform 0.2s ease-in-out;
+}
+
+#social-links img:hover {
+    transform: scale(1.1);
+}
+/*to make the mixcloud icon bigger to match instagram*/
+#social-links img[alt="Mixcloud"] {
+    transform: scale(1.35);
+}
+#social-links img[alt="Mixcloud"]:hover {
+    transform: scale(1.5);
+}
+
+#main-menu {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 20px 40px 0px 40px;
+    z-index: 2;
+
+}
+.nav-link {
+    color: var(--navtextcolor);
+    font-size: var(--fs-nav);
+    font-weight: 900;
+    text-decoration: none;
+    font-family: 'Fraunces', serif;
+    padding: 10px 14px;
+    border-radius: 5px;
+    white-space: nowrap; 
+    transition: color 0.2s ease-in-out;
+}
+
+.nav-link:hover {
+    color: #333333;
+}
+#plant {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    
+    z-index: 1; 
+    
+    pointer-events: none; 
+    
+    width: 60vw; 
+}
+
+/* --- about us subpage Modifiers --- */
+
+#info-box.subpage-box {
+    margin-left: auto;
+    align-items: flex-start;
+    text-align: left;
+    font-size: var(--fs-body); /* Paragraph copy, not a UI label */
+    width: 50%;
+
+}
+
+.subpage-box h2 {
+    
+    font-size: clamp(1.5rem, 2.4vw, 3rem);
+    font-weight: 900;
+    white-space: nowrap; 
+}
+
+.subpage-box p {
+    font-weight: 600;
+}
+
+/* --- Past Shows Modifiers --- */
+
+
+#info-box.past-shows-box {
+    align-items: flex-start; 
+    text-align: left;
+    width: 100%; 
+    
+    max-height: calc(100vh - 180px); 
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 20px; 
+}
+
+
+.past-shows-box h2 {
+    font-weight: 900;
+    font-size: var(--fs-heading);
+    margin-bottom: 10px;
+}
+
+.shows-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 30px 50px;
+    width: 100%;
+    z-index: 2;
+}
+
+.show-item {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none; 
+    color: inherit;
+}
+
+/* The Past Shows and Residents Pictures */
+.residents-grid .show-item img {
+    aspect-ratio: 3 / 4;
+}
+
+/* Hide text for Residents */
+.residents-grid .show-item p {
+    display: none;
+}
+.show-item img {
+    width: 100%; 
+    height: auto;
+    aspect-ratio: 1 / 1; 
+    object-fit: cover;
+}
+
+/* The Show Title */
+
+.show-item p {
+    font-family: 'Castoro', serif;
+    font-size: var(--fs-card);
+    font-weight: normal;
+    margin-top: 10px;
+    line-height: 1.1;
+    letter-spacing: 0.15em;
+}
+
+/* The Date */
+.show-date {
+    font-family: 'Castoro', serif;
+    font-size: var(--fs-card);
+    font-weight: normal;
+    margin-top: 5px;
+    letter-spacing: 0.15em;
+    opacity: 0.8;
+}
+
+/* --- Schedule Modifiers --- */
+#schedule-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    column-gap: 60px; 
+    row-gap: 40px; 
+    align-items: start; /* Prevents short days from stretching to match tall days */
+}
+.schedule-controls {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 30px;
+    font-family: 'Castoro', serif;
+    font-size: var(--fs-card);
+    padding-bottom: 10px;
+}
+.schedule-day-group {
+    margin-bottom: 0; 
+}
+.nav-btn {
+    background: none;
+    border: none;
+    color: var(--navtextcolor);
+    font-family: 'Fraunces', serif;
+    font-size: var(--fs-card);
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.nav-btn:hover {
+    transform: scale(1.05);
+    color: #333333;
+}
+
+.schedule-day-group {
+    margin-bottom: 40px;
+}
+
+.schedule-day-title {
+    font-family: 'Fraunces', serif;
+    font-size: var(--fs-card);
+    font-weight: 900;
+    color: #333333;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.schedule-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 0;
+    border-bottom: 1px dotted rgba(51, 51, 51, 0.3);
+    font-family: 'Castoro', serif;
+}
+
+.schedule-time {
+    font-size: var(--fs-card);
+    font-weight: bold;
+    min-width: 140px;
+    white-space: nowrap;
+}
+
+.schedule-info {
+    font-size: var(--fs-card);
+}
+
+/*Overwrites anything above if the width is less thant x*/
+@media (max-width: 768px) {
+
+    body {
+     
+        background-image: url('/pictures/mobile-background.webp');
+    
+    }   
+    
+    #app-frame {
+        padding-top: calc(20px + env(safe-area-inset-top)); 
+        padding-bottom: 80px;
+        padding-left: 20px;
+        padding-right: 20px;
+        justify-content: flex-start; 
+        gap: 40px;
+    }
+
+    #home-view {
+        flex-direction: column;
+        gap: 30px;
+        align-items: center;
+    }
+
+    #info-box {
+        order: 1;
+        width: 100%;
+        max-width: none;
+        align-items: flex-start; 
+        text-align: center;
+        padding-top: 0;
+        border: none; 
+        z-index: 2;
+
+    }
+    .player-top-row {
+        flex-direction: row;
+        justify-content: flex-start; 
+    }
+    .player-text{
+        padding-left: 45px; 
+        
+        padding-right: 30px; 
+        
+        text-align: left;
+    }
+    .now-playing-label {
+        text-align: left;
+    }
+
+    #upcoming-container {
+        display: none; 
+    }
+
+    #brand-logo {
+        padding-top: 50px;
+        order: 0; 
+        width: 80%; 
+        z-index: 2;
+        max-width: none;
+    }
+
+    .responsive-img {
+        width: 100%; 
+    }
+
+    #main-menu {
+        flex-direction: column;
+        align-items: flex-end;
+        padding: 0;
+        gap: 0px;
+        padding: 10px 15px 0px 10px;
+        align-self: flex-end;
+    
+    }
+    
+    .nav-link {
+        font-size: 2.2rem;
+    }
+    .icon-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    #plant {
+        display: none;     
+    }
+    #social-links {
+        position: fixed; 
+        bottom: 30px; 
+        left: 20px; 
+        flex-direction: column; 
+        margin-bottom: 0; 
+        z-index: 20; 
+    }
+    
+    #social-links img {
+        width: 35px;
+        height: 35px;
+    }
+    /* --- absout us ubpage Modifiers --- */
+    #info-box.subpage-box {
+        margin-left: 0;
+        width: 90vw;
+
+    }
+    .subpage-box h2 {
+        white-space: normal; 
+    }
+    /* --- Past Shows Modifiers --- */
+    #info-box.past-shows-box {
+        width: 90vw;
+        max-height: none; 
+        overflow-y: visible; 
+        padding-top: 20px;
+        padding-right: 0;
+    }
+
+    .shows-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    /* --- Mobile Schedule Modifiers --- */
+    
+    /* Force the schedule back to a single column */
+    #schedule-container {
+        grid-template-columns: 1fr; 
+        row-gap: 30px; 
+    }
+
+    /* Keep the previous/next controls on one line */
+    .schedule-controls {
+        gap: 10px;
+        justify-content: space-between;
+    }
+
+    /*Stack the time on top of the show info so it's easy to read */
+    .schedule-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 15px 0;
+    }
+
+    /* Make the time pop out since it's stacked now */
+    .schedule-time {
+        min-width: unset;
+        color: var(--navtextcolor);
+    }
+}
+
+/* ============================================================
+   LIVE CHAT (persistent drawer, lives outside #app-frame)
+   ============================================================ */
+
+#chat-toggle {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 29;
+    background-color: var(--navtextcolor);
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    border: none;
+    padding: 14px 10px;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.2);
+    transition: filter 0.15s ease;
+}
+#chat-toggle:hover {
+    filter: brightness(1.1);
+}
+
+#chat-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: min(360px, 92vw);
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform 0.25s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(250, 250, 244, 0.95);
+    backdrop-filter: blur(4px);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.25);
+    font-family: 'Castoro', serif;
+}
+#chat-drawer.open {
+    transform: translateX(0);
+}
+
+#chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(51, 51, 51, 0.15);
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    color: var(--navtextcolor);
+}
+#chat-title {
+    font-size: 1.15rem;
+}
+#chat-close {
+    background: none;
+    border: none;
+    color: var(--navtextcolor);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+#chat-status {
+    padding: 6px 18px;
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+}
+#chat-status.is-hidden {
+    display: none;
+}
+
+#chat-log {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #333;
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+.chat-msg {
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+.chat-msg-time {
+    color: #aaa;
+    font-size: 0.75em;
+    margin-right: 0.5em;
+    font-variant-numeric: tabular-nums;
+}
+.chat-msg-nick {
+    color: var(--navtextcolor);
+    font-weight: bold;
+    margin-right: 0.5em;
+}
+/* Your own nickname, so you can spot your messages at a glance */
+.chat-msg-nick--me {
+    color: #3f7d16;
+}
+.chat-msg--system {
+    color: #999;
+    font-style: italic;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+#chat-form,
+#chat-nick-gate {
+    padding: 14px 18px;
+    border-top: 1px solid rgba(51, 51, 51, 0.15);
+}
+#chat-input,
+#chat-nick-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(51, 51, 51, 0.3);
+    border-radius: 6px;
+    font-family: 'Castoro', serif;
+    font-size: 0.95rem;
+    color: #333;
+    background: #fff;
+}
+#chat-input:focus,
+#chat-nick-input:focus {
+    outline: 2px solid var(--navtextcolor);
+    outline-offset: -1px;
+}
+#chat-nick-gate label {
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    color: var(--navtextcolor);
+    font-size: 0.95rem;
+}
+#chat-nick-gate button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--navtextcolor);
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.chat-hint {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #999;
+    text-align: center;
+}
+
+/* Nickname gate replaces the message box until a name is chosen. */
+#chat-nick-gate {
+    display: none;
+}
+#chat-drawer.needs-nick #chat-form {
+    display: none;
+}
+#chat-drawer.needs-nick #chat-nick-gate {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    #chat-drawer {
+        width: 100vw;
+        /* Solid on mobile so no page-green shows through the panel */
+        background-color: #faf9f4;
+        backdrop-filter: none;
+    }
+    /* Clear the iPhone home indicator so the input isn't hidden behind it */
+    #chat-form,
+    #chat-nick-gate {
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+}
