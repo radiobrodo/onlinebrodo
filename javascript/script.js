@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function updateRadioData() {
         if (!document.getElementById('onair')) return;
         try {
-            const response = await fetch('https://radiomantis.com/api/nowplaying/2', { cache: 'no-store' });
+            const response = await fetch('/api/nowplaying/2', { cache: 'no-store' });
             const radioData = await response.json();
             azuracastLive = (radioData.live && radioData.live.is_live)
                 ? { name: radioData.live.streamer_name || '' } : null;
