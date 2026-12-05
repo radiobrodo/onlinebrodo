@@ -72,6 +72,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let azuracastLive = null;      // { name } while a DJ is connected to AzuraCast, else null
     let azuracastChecked = false;
     let shownPath = location.pathname + location.search;   // the page #app-frame is showing
+    let scheduleInView = false;    // home page: is this week's schedule on screen?
+    let scheduleObserver = null;
 
     const PLAY_ICONS =
         '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg>' +
@@ -114,6 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function init() {
         const frame = document.getElementById('app-frame');
         applyLinks(frame);
+        watchSchedule();
         setCurrentNav();
         renderStrip();             // draws the home page's bowl and card with what we already know
         loadGlobalSchedule();
@@ -123,15 +126,34 @@ document.addEventListener('DOMContentLoaded', () => {
         loadResidentPage();
     }
 
-    // Underline the menu link for the page we're on
+    // Underline the menu link for where we are. On the home page that's "schedule"
+    // while the schedule is on screen, and "home" the rest of the time.
     function setCurrentNav() {
         const here = normalizePath(window.location.pathname);
+        const onSchedule = here === '/' && scheduleInView;
         document.querySelectorAll('.site-nav a[href^="/"]').forEach((link) => {
-            const current = !link.getAttribute('href').includes('#')
-                && normalizePath(new URL(link.href).pathname) === here;
-            if (current) link.setAttribute('aria-current', 'page');
+            const url = new URL(link.href);
+            let current = false;
+            if (url.hash === '#schedule') current = onSchedule ? 'location' : false;
+            else if (!url.hash && normalizePath(url.pathname) === here) current = onSchedule ? false : 'page';
+            if (current) link.setAttribute('aria-current', current);
             else link.removeAttribute('aria-current');
         });
+    }
+
+    // Notice when the schedule scrolls into the middle of the screen (home page only)
+    function watchSchedule() {
+        if (scheduleObserver) { scheduleObserver.disconnect(); scheduleObserver = null; }
+        const card = document.getElementById('schedule');
+        scheduleInView = !!card && location.hash === '#schedule';
+        if (!card || !('IntersectionObserver' in window)) return;
+        scheduleObserver = new IntersectionObserver((entries) => {
+            const inView = entries[entries.length - 1].isIntersecting;
+            if (inView === scheduleInView) return;
+            scheduleInView = inView;
+            setCurrentNav();
+        }, { rootMargin: '-35% 0px -35% 0px' });
+        scheduleObserver.observe(card);
     }
     function normalizePath(path) {
         if (/^\/resident(\.html)?$/.test(path)) return '/residents';
