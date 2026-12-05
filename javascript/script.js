@@ -18,6 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
         nowPlaying: '/api/nowplaying/2',
         // Mixcloud account the archive comes from: mixcloud.com/<this>
         mixcloudUser: 'radiobrodo',
+        // Guests: their face shows on the schedule (and on the phone's on-air card while they
+        // play), but they get no page under residents. `name` must match how they're written in
+        // the sheet's DJ column (capitals and accents don't matter); add other spellings in
+        // `aliases`, separated by commas. Photos go in css/pictures/guests/ (square, ~400×400).
+        guests: [
+            { name: 'Bobo', photo: 'bobo.jpg' },
+            { name: 'SARA XXX', photo: 'sara-xxx.jpg' },
+        ],
         links: {
             instagram: 'https://www.instagram.com/radiobrodo',
             mixcloud: 'https://www.mixcloud.com/radiobrodo/',
@@ -36,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const MIXCLOUD_URL = `https://api.mixcloud.com/${encodeURIComponent(SETTINGS.mixcloudUser)}/cloudcasts/?limit=100`;
 
     const SCHEDULE_MAX_AGE_MS = 10 * 60 * 1000; // re-fetch the sheet at most every 10 minutes
+    const SET_BREAK_MS = 30 * 60 * 1000;         // a break this short between two sets still counts as on air
     const PAST_SHOWS_PAGE = 24;                  // how many past shows to show at a time
 
     let masterScheduleData = [];
@@ -57,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { Name: 'splenda',     Slug: 'splenda',     City: 'Los Angeles', Aliases: 'splenda, wyd' },
     ];
 
+    const GUESTS = (SETTINGS.guests || []).map(toGuest);
     let archive = [];              // every Mixcloud upload, newest first (cached for the whole visit)
     let archivePromise = null;
     let residents = null;          // normalised resident records
@@ -275,12 +285,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // The site follows one rule:
-    //  - on a date in the schedule sheet (from the first show until the last one ends):
-    //    "on air", with the show playing now or the next one of the day.
-    //    It never flips to off air in the gaps between back-to-back sets.
-    //  - any other date: "off air" and when the next live is.
-    // If a DJ connects to AzuraCast outside the schedule, the site shows them as on air too.
+    // The site is "on air" only:
+    //  - while a show in the schedule sheet is running (from its Start to its End), or
+    //  - while a DJ is connected to AzuraCast (even outside the schedule).
+    // A short break between two sets (up to SET_BREAK_MS) still counts as on air, so the
+    // site doesn't flicker between back-to-back shows. The rest of the time it's "off air",
+    // with when the next live is and a countdown.
     async function updateRadioData() {
         try {
             const response = await fetch(SETTINGS.nowPlaying, { cache: 'no-store' });
@@ -298,22 +308,26 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderStrip() {
         const upcoming = getUpcomingShows(10, 120);
         const current = upcoming.find((o) => o.live) || null;
-        const today = upcoming.filter((o) => o.live || isToday(o.start));
+        const now = Date.now();
+        const nearby = getOccurrences(-1, 1);
+        const justEnded = nearby.some((o) => o.end <= now && now - o.end <= SET_BREAK_MS);
+        const startingSoon = nearby.find((o) => o.start > now && o.start - now <= SET_BREAK_MS) || null;
+        const inBreak = !current && justEnded && !!startingSoon;   // between two back-to-back sets
         const scheduleKnown = !!scheduleFetchedAt || scheduleError;
 
         let live;
-        if (azuracastLive || today.length) live = true;
+        if (azuracastLive || current || inBreak) live = true;
         else if (scheduleKnown && azuracastChecked) live = false;
         else live = null;  // still loading: show neither on air nor off air yet
 
-        const next = live ? (today.find((o) => !o.live) || null) : (upcoming[0] || null);
+        const next = live ? (inBreak ? startingSoon : null) : (upcoming.find((o) => !o.live) || null);
         liveState = { live, current, next, streamer: azuracastLive ? azuracastLive.name : '' };
 
         const root = document.documentElement;
         if (live === null) root.removeAttribute('data-live');
         else root.dataset.live = String(live);
 
-        // Not a broadcast date. Only stop a listener's stream once we actually know the
+        // Off air. Only stop a listener's stream once we actually know the
         // schedule (so a slow or failed sheet never cuts anyone off).
         if (live === false && scheduleFetchedAt) stopLive();
         if (live) setMediaSession(current ? current.show : null, liveState.streamer);
@@ -339,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else main = streamer;
         } else if (live === false) {
-            main = next ? `next live ${dayLong(next.start)}` : 'back soon';
+            main = next ? `next live ${relDay(next.start)}${isWithinTwoDays(next.start) ? ` at ${hm(next.start)}` : ''}` : 'back soon';
         }
         const sig = `${main}|${small}`;
         if (bar.dataset.sig === sig) return;
@@ -366,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fill('headline', title);
             fill('with', by);
         } else {
-            fill('next', next ? `next live ${dayLong(next.start)}, ${hm(next.start)}` : 'new shows coming soon');
+            fill('next', next ? `next live ${relDay(next.start)}, ${hm(next.start)}` : 'new shows coming soon');
             fill('date', next ? `next live\n${dayMonth(next.start)} · ${hm(next.start)}` : '');
             fill('headline', 'the broth is resting');
             fill('with', next
@@ -376,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // The card's picture: the resident hosting, or the logo
         const who = live ? focus : next;
-        const host = who ? hostsOf(`${who.show.DJ || ''} ${who.show.Show || ''}`)[0] : null;
+        const host = who ? facesOf(`${who.show.DJ || ''} ${who.show.Show || ''}`)[0] : null;
         const img = document.getElementById('oncard-img');
         const src = host ? host.photo : LOGO;
         if (img.getAttribute('src') !== src) img.setAttribute('src', src);
@@ -591,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (live || isNext) li.classList.add('rb', live ? 'is-now' : 'is-next');
         if (past) li.classList.add('is-past');
 
-        const photos = hostsOf(`${show.DJ || ''} ${show.Show || ''}`).map((r) => r.photo).slice(0, 2);
+        const photos = facesOf(`${show.DJ || ''} ${show.Show || ''}`).map((r) => r.photo).slice(0, 2);
         if (photos.length) {
             const faces = el('span', 'faces');
             photos.forEach((src) => {
@@ -657,6 +671,17 @@ document.addEventListener('DOMContentLoaded', () => {
     function hm(date) { const p = parts(date, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); return `${p.hour}:${p.minute}`; }
     function dayShort(date) { const p = parts(date, { weekday: 'short', day: 'numeric' }); return `${p.weekday} ${p.day}`.toLowerCase(); }
     function dayMonth(date) { const p = parts(date, { weekday: 'short', day: 'numeric', month: 'short' }); return `${p.weekday} ${p.day} ${p.month}`.toLowerCase(); }
+    // "today", "tomorrow", or "saturday 12 december"
+    function relDay(date) {
+        const days = calendarDaysFromToday(date);
+        return days === 0 ? 'today' : days === 1 ? 'tomorrow' : dayLong(date);
+    }
+    function isWithinTwoDays(date) { const d = calendarDaysFromToday(date); return d === 0 || d === 1; }
+    function calendarDaysFromToday(date) {
+        const a = new Date(); a.setHours(0, 0, 0, 0);
+        const b = new Date(date); b.setHours(0, 0, 0, 0);
+        return Math.round((b - a) / 864e5);
+    }
     function dayLong(date) { const p = parts(date, { weekday: 'long', day: 'numeric', month: 'long' }); return `${p.weekday} ${p.day} ${p.month}`.toLowerCase(); }
     function tzName() { return String(parts(Date.now(), { timeZoneName: 'short' }).timeZoneName || '').toLowerCase(); }
     function rangeText(a, b) {
@@ -868,6 +893,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Which residents host this upload / schedule row?
+    function guestsOf(text) {
+        return GUESTS.filter((g) => g.photo && g.aliases.some((a) => containsName(text, a)));
+    }
+    // Everyone with a photo playing in this schedule row: residents first, then guests
+    function facesOf(text) {
+        return [...hostsOf(text), ...guestsOf(text)];
+    }
+    function toGuest(g) {
+        const name = String((g && g.name) || '').trim();
+        const aliases = [name, ...String((g && g.aliases) || '').split(',')].map(normalize).filter(Boolean);
+        const photo = String((g && g.photo) || '').trim();
+        return {
+            name, aliases,
+            photo: !photo ? '' : /^https?:\/\//.test(photo) || photo.includes('/') ? photo : `css/pictures/guests/${photo}`,
+        };
+    }
+
     function hostsOf(text) {
         if (!residents) return [];
         return residents.filter((r) => r.aliases.some((a) => containsName(text, a)));
