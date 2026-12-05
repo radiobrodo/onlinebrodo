@@ -2,97 +2,163 @@
 <html lang="en" data-page="about">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>About Us - Radiomantis</title>
-    <meta name="description" content="Radiomantis is an online community radio with live shows from resident DJs and selectors around the world.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>About us · Radio Brodo</title>
+    <meta name="description" content="Radio Brodo is a free, independent community web radio based in Turin, Italy.">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Radiomantis">
-    <meta property="og:title" content="About Us - Radiomantis">
-    <meta property="og:description" content="Radiomantis is an online community radio with live shows from resident DJs and selectors around the world.">
-    <meta property="og:url" content="https://radiomantis.com/about">
-    <meta property="og:image" content="https://radiomantis.com/css/pictures/og-image.jpg">
+    <meta property="og:site_name" content="Radio Brodo">
+    <meta property="og:title" content="About us · Radio Brodo">
+    <meta property="og:description" content="Radio Brodo is a free, independent community web radio based in Turin, Italy.">
+    <meta property="og:url" content="https://radiobrodo.com/about">
+    <meta property="og:image" content="https://radiobrodo.com/css/pictures/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#0f2e21">
+    <meta name="color-scheme" content="dark">
     <style>
-        html, body { background-color: #c8e476; }
+        html, body { background-color: #17422f; }
     </style>
-    <link rel="stylesheet" href="css/style.css?v=2026110901">
+    <link rel="preload" href="css/fonts/brodino-2.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="css/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css?v=2026120501">
+    <link rel="icon" href="css/pictures/favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="32x32" href="css/pictures/favicon-32.png">
-    <link rel="apple-touch-icon" href="css/pictures/app-icon.png">
+    <link rel="apple-touch-icon" href="css/pictures/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-    <meta name="theme-color" content="#db1f26">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-    <div class="bokeh" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span><span class="b6"></span><span class="b7"></span></div>
-    <img id="plant" class="corner-plant" src="css/pictures/plant-background.webp" alt="" aria-hidden="true" width="837" height="370">
+    <!-- wobble filters for the hand-drawn shapes -->
+    <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="rough-sm" x="-12%" y="-45%" width="124%" height="190%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="3" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+        <filter id="rough-md" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="8" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+        <filter id="rough-img" x="-8%" y="-8%" width="122%" height="122%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="1" seed="5" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+    </svg>
     <a class="skip-link" href="#app-frame">skip to content</a>
 
-    <!-- On-air strip: lives outside #app-frame so the player keeps going across pages -->
-    <div class="onair" id="onair" data-state="offline">
-        <div class="onair-inner">
-            <button id="play-pause-btn" class="icon-button" type="button" aria-label="Play" hidden></button>
-            <p class="onair-status"><span class="onair-dot" aria-hidden="true"></span><span id="status-label" aria-live="polite">off air</span></p>
-            <p id="main-player-text" class="onair-show"></p>
-            <button id="chat-toggle" class="onair-chat" type="button" aria-expanded="false" aria-controls="chat-drawer">chat</button>
-        </div>
-    </div>
+    <div class="site">
+    <!-- The header, footer, chat and players live outside #app-frame, so the stream and the chat keep going across pages -->
 
-    <header class="site-header">
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"></span></button>
-        <nav class="site-nav" id="site-nav" aria-label="Main">
-            <ul>
-                <li><a href="/" class="nav-link">home</a></li>
-                <li><a href="/residents" class="nav-link">residents</a></li>
-                <li><a href="/past-shows" class="nav-link">archive</a></li>
-                <li><a href="/about" class="nav-link" aria-current="page">about us</a></li>
-                <li><a href="https://buymeacoffee.com/radiomantis" class="nav-link nav-link--donate" target="_blank" rel="noopener">donate</a></li>
-            </ul>
-        </nav>
+    <!-- wide screens: top bar with what's on and the navigation -->
+    <header class="bar only-wide">
+        <div class="wrap bar-in">
+            <a class="bar-logo" href="/" aria-label="Radio Brodo, home"><img src="css/pictures/logo-gold.svg" alt="" width="56" height="44"></a>
+            <button class="disc when-live" id="play-pause-btn" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+            <span class="pill pill-live when-live"><span class="dot"></span>on air</span>
+            <span class="pill pill-off when-off"><span class="dot"></span>off air</span>
+            <p class="bar-title" id="main-player-text"></p>
+            <nav class="site-nav" aria-label="Main">
+                <ul>
+                    <li><a href="/#schedule">schedule</a></li>
+                    <li><a href="/residents">residents</a></li>
+                    <li><a href="/past-shows">archive</a></li>
+                    <li><a href="/about">about</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">donate</a></li>
+                </ul>
+            </nav>
+            <button class="btn btn-line btn-xs" id="chat-toggle" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat-drawer" aria-label="Open the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 5.4 C8.2 4.4 15.8 4.6 19.8 5.3 C20.6 8.4 20.5 12.4 19.7 15.1 C16.4 15.8 13 15.5 10.6 15.8 L6.3 19.6 L6.9 15.6 C5.8 15.5 4.9 15.4 4.2 15.1 C3.6 12 3.6 8.4 4.2 5.4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg><span class="chat-label">chat</span></button>
+        </div>
+    </header>
+
+    <!-- narrow screens: header -->
+    <header class="phead only-narrow">
+        <div class="phead-in">
+            <a href="/" aria-label="Radio Brodo, home"><img src="css/pictures/logo-gold.svg" alt="" width="62" height="49"></a>
+            <span class="grow"></span>
+            <button class="disc when-live" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+            <span class="pill pill-live pill-sm when-live"><span class="dot"></span>on air</span>
+            <span class="pill pill-off pill-sm when-off"><span class="dot"></span>off air</span>
+            <button class="ibtn" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat-drawer" aria-label="Open the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 5.4 C8.2 4.4 15.8 4.6 19.8 5.3 C20.6 8.4 20.5 12.4 19.7 15.1 C16.4 15.8 13 15.5 10.6 15.8 L6.3 19.6 L6.9 15.6 C5.8 15.5 4.9 15.4 4.2 15.1 C3.6 12 3.6 8.4 4.2 5.4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg></button>
+            <button class="ibtn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-sheet" aria-label="Open the menu"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M1.5,2.2 C8,1.2 18,2.8 26.5,1.6 M1.8,11.2 C9,10.2 17,12.4 26.2,10.8 M1.5,20 C9,19.4 18,20.8 26.5,19.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path></svg></button>
+        </div>
     </header>
 
     <div id="app-frame" tabindex="-1">
         <main class="page page-about" data-page="about">
             <header class="page-head">
-                <h1 class="page-title">the mayor won't listen</h1>
-            </header>
-            <div class="about">
-                <blockquote class="about-quote">
-                    <p>Mantises are a family of over 2400 species, distributed worldwide. We may not have wings, but all mantodeans have forelegs that are greatly enlarged and adapted for playing music.</p>
-                </blockquote>
-                <div class="about-body">
-                    <p>Radio Mantis was founded in 2025 in a cozy student dorm in Aarhus, Denmark, and has since grown to host regular shows from residents based everywhere from Los Angeles, Brooklyn, São Paulo, Hamburg, Bangalore and more.</p>
-                    <p>Radio Mantis is now based in Turin, Italy, but stays faithful to building a global community of enthusiastic DJs and selectors who want to share their own musical vision.</p>
+                <div class="wrap">
+                    <h1 class="page-title scribble">about us</h1>
                 </div>
-                <aside class="about-contact">
-                    <h2 class="section-title">play with us</h2>
-                    <p>We're always looking for fresh talent. If you're a producer, DJ or selector, or just want to say hi, write to us.</p>
-                    <a class="contact-email" href="mailto:play@radiomantis.com">play@radiomantis.com</a>
-                </aside>
-            </div>
+            </header>
+            <section class="goldband" aria-label="Who we are">
+                <div class="wrap">
+                    <div class="about-text">
+                        <p class="lead">Everything goes in the pot.</p>
+                        <p>Radio Brodo is a community web radio based in Turin, Italy. It was founded to provide an inclusive space where artists can share their love for music without compromises. Radio Brodo is and will always be free, independent and focused on bringing diverse music to its listeners.</p>
+                        <p>We started in 2025 as Radio Mantis, in a cozy student dorm in Aarhus, Denmark, and have since grown to host regular shows from residents in Los Angeles, New York, São Paulo, Hamburg, Bangalore and more.</p>
+                        <p>Now based in Turin, we stay faithful to building a global community of enthusiastic DJs and selectors who want to share their own musical vision.</p>
+                    </div>
+                    <img src="css/pictures/dj-green.svg" alt="Two Radio Brodo DJs at the decks, one holding a bowl of broth" width="470" height="336">
+                </div>
+            </section>
+            <section class="contact" aria-labelledby="contact-h">
+                <div class="wrap">
+                    <div class="paper rb rb-lg">
+                        <h2 class="scribble" id="contact-h">play with us</h2>
+                        <p>We're always looking for fresh talent. If you're a producer, DJ or selector, or just want to say hi, write to us.</p>
+                        <a class="contact-email" data-link="email" href="mailto:play@radiomantis.com">play@radiomantis.com</a>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
     <footer class="site-footer">
-        <p class="footer-about">Radiomantis is an online community radio, founded in Aarhus in 2025 and now based in Turin.</p>
-        <ul class="footer-links">
-            <li><a href="https://www.instagram.com/radiomantis808" target="_blank" rel="noopener">Instagram</a></li>
-            <li><a href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">Mixcloud</a></li>
-            <li><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">Donate</a></li>
-            <li><a href="mailto:play@radiomantis.com">play@radiomantis.com</a></li>
-        </ul>
+        <div class="wrap">
+            <div class="foot-id">
+                <img src="css/pictures/logo-gold.svg" alt="Radio Brodo" width="96" height="75" loading="lazy">
+                <div>
+                    <p>Radio Brodo is a community web radio based in Turin, Italy.</p>
+                    <p class="credit">Illustrations by @eeka.freaka</p>
+                </div>
+            </div>
+            <div class="foot-links">
+                <ul>
+                    <li data-link="instagram"><a href="https://www.instagram.com/radiomantis808" target="_blank" rel="noopener">Instagram</a></li>
+                    <li data-link="mixcloud"><a href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">Mixcloud</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">Donate</a></li>
+                </ul>
+                <p class="mail"><a data-link="email" href="mailto:play@radiomantis.com">play@radiomantis.com</a></p>
+            </div>
+        </div>
     </footer>
+    </div>
+
+    <!-- narrow screens: the menu -->
+    <div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+        <div class="sheet-top">
+            <img src="css/pictures/logo-gold.svg" alt="Radio Brodo" width="62" height="49">
+            <button class="ibtn" id="menu-close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+        </div>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                    <li><a href="/">home</a></li>
+                    <li><a href="/#schedule">schedule</a></li>
+                    <li><a href="/residents">residents</a></li>
+                    <li><a href="/past-shows">archive</a></li>
+                    <li><a href="/about">about</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">donate</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-gold when-live" type="button" data-listen aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">listen live</span><span class="l-pause">pause</span></button>
+    </div>
 
     <!-- Live chat -->
     <aside id="chat-drawer" aria-hidden="true" aria-label="Live chat">
         <div id="chat-header">
             <span id="chat-title">chat</span>
-            <button id="chat-close" type="button" aria-label="Close chat">&times;</button>
+            <button id="chat-close" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
         </div>
         <div id="chat-status">connecting&hellip;</div>
         <div id="chat-log" role="log" aria-live="polite"></div>
@@ -103,21 +169,23 @@
             <form id="chat-nick-form" autocomplete="off">
                 <label for="chat-nick-input">pick a name to chat</label>
                 <input id="chat-nick-input" type="text" maxlength="24" placeholder="your name">
-                <button type="submit">join</button>
+                <button class="btn btn-gold" type="submit">join</button>
             </form>
         </div>
     </aside>
 
-    <!-- Show player: Mixcloud's classic widget, docked; outside #app-frame so it keeps playing -->
+    <!-- Archive player: Mixcloud's widget, docked at the bottom while a set plays -->
     <div id="mc-dock" class="mc-dock" hidden>
-        <div class="mc-dock-inner">
-            <iframe id="mc-frame" title="Mixcloud player" src="about:blank" allow="autoplay" loading="lazy"></iframe>
-            <button id="mc-dock-close" class="mc-dock-close" type="button" aria-label="Close player">&times;</button>
+        <div class="wrap mc-dock-inner">
+            <p class="mc-dock-title"><span class="pill pill-rep pill-sm">from the archive</span> <b id="mc-dock-label" aria-live="polite"></b></p>
+            <div class="mc-dock-player"><iframe id="mc-frame" title="Mixcloud player" src="about:blank" allow="autoplay; encrypted-media"></iframe></div>
+            <a class="mc-dock-link" id="mc-dock-link" href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">open on Mixcloud &#8599;</a>
+            <button class="ibtn" id="mc-dock-close" type="button" aria-label="Close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
         </div>
-        <span id="mc-dock-label" class="visually-hidden" aria-live="polite"></span>
     </div>
 
-    <audio id="radio-stream" src="/listen/radiomantis/radio.mp3" preload="none"></audio>
-    <script src="javascript/script.js?v=20261204-1"></script>
+    <!-- the live stream; its address is SETTINGS.stream in javascript/script.js -->
+    <audio id="radio-stream" preload="none"></audio>
+    <script src="javascript/script.js?v=20261205-1"></script>
 </body>
 </html>

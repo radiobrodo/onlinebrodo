@@ -2,103 +2,266 @@
 <html lang="en" data-page="home">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Radiomantis</title>
-    <meta name="description" content="Radiomantis is an online community radio with live shows from resident DJs and selectors around the world.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Radio Brodo</title>
+    <meta name="description" content="Radio Brodo is a community web radio based in Turin, Italy. Listen live, see this week&#x27;s schedule and play every set back.">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Radiomantis">
-    <meta property="og:title" content="Radiomantis">
-    <meta property="og:description" content="Radiomantis is an online community radio with live shows from resident DJs and selectors around the world.">
-    <meta property="og:url" content="https://radiomantis.com/">
-    <meta property="og:image" content="https://radiomantis.com/css/pictures/og-image.jpg">
+    <meta property="og:site_name" content="Radio Brodo">
+    <meta property="og:title" content="Radio Brodo">
+    <meta property="og:description" content="Radio Brodo is a community web radio based in Turin, Italy. Listen live, see this week&#x27;s schedule and play every set back.">
+    <meta property="og:url" content="https://radiobrodo.com/">
+    <meta property="og:image" content="https://radiobrodo.com/css/pictures/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#0f2e21">
+    <meta name="color-scheme" content="dark">
     <style>
-        html, body { background-color: #c8e476; }
+        html, body { background-color: #17422f; }
     </style>
-    <link rel="stylesheet" href="css/style.css?v=2026110901">
+    <link rel="preload" href="css/fonts/brodino-2.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="css/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css?v=2026120501">
+    <link rel="icon" href="css/pictures/favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="32x32" href="css/pictures/favicon-32.png">
-    <link rel="apple-touch-icon" href="css/pictures/app-icon.png">
+    <link rel="apple-touch-icon" href="css/pictures/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-    <meta name="theme-color" content="#db1f26">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-    <div class="bokeh" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span><span class="b6"></span><span class="b7"></span></div>
-    <img id="plant" class="corner-plant" src="css/pictures/plant-background.webp" alt="" aria-hidden="true" width="837" height="370">
+    <!-- wobble filters for the hand-drawn shapes -->
+    <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="rough-sm" x="-12%" y="-45%" width="124%" height="190%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="3" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+        <filter id="rough-md" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="8" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+        <filter id="rough-img" x="-8%" y="-8%" width="122%" height="122%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="1" seed="5" result="noise"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+    </svg>
     <a class="skip-link" href="#app-frame">skip to content</a>
 
-    <!-- On-air strip: lives outside #app-frame so the player keeps going across pages -->
-    <div class="onair" id="onair" data-state="offline">
-        <div class="onair-inner">
-            <button id="play-pause-btn" class="icon-button" type="button" aria-label="Play" hidden></button>
-            <p class="onair-status"><span class="onair-dot" aria-hidden="true"></span><span id="status-label" aria-live="polite">off air</span></p>
-            <p id="main-player-text" class="onair-show"></p>
-            <button id="chat-toggle" class="onair-chat" type="button" aria-expanded="false" aria-controls="chat-drawer">chat</button>
-        </div>
-    </div>
+    <div class="site">
+    <!-- The header, footer, chat and players live outside #app-frame, so the stream and the chat keep going across pages -->
 
-    <header class="site-header">
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="menu-lines" aria-hidden="true"></span></button>
-        <nav class="site-nav" id="site-nav" aria-label="Main">
-            <ul>
-                <li><a href="/" class="nav-link" aria-current="page">home</a></li>
-                <li><a href="/residents" class="nav-link">residents</a></li>
-                <li><a href="/past-shows" class="nav-link">archive</a></li>
-                <li><a href="/about" class="nav-link">about us</a></li>
-                <li><a href="https://buymeacoffee.com/radiomantis" class="nav-link nav-link--donate" target="_blank" rel="noopener">donate</a></li>
-            </ul>
-        </nav>
+    <!-- wide screens: top bar with what's on and the navigation -->
+    <header class="bar only-wide">
+        <div class="wrap bar-in">
+            <a class="bar-logo" href="/" aria-label="Radio Brodo, home"><img src="css/pictures/logo-gold.svg" alt="" width="56" height="44"></a>
+            <button class="disc when-live" id="play-pause-btn" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+            <span class="pill pill-live when-live"><span class="dot"></span>on air</span>
+            <span class="pill pill-off when-off"><span class="dot"></span>off air</span>
+            <p class="bar-title" id="main-player-text"></p>
+            <nav class="site-nav" aria-label="Main">
+                <ul>
+                    <li><a href="/#schedule">schedule</a></li>
+                    <li><a href="/residents">residents</a></li>
+                    <li><a href="/past-shows">archive</a></li>
+                    <li><a href="/about">about</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">donate</a></li>
+                </ul>
+            </nav>
+            <button class="btn btn-line btn-xs" id="chat-toggle" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat-drawer" aria-label="Open the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 5.4 C8.2 4.4 15.8 4.6 19.8 5.3 C20.6 8.4 20.5 12.4 19.7 15.1 C16.4 15.8 13 15.5 10.6 15.8 L6.3 19.6 L6.9 15.6 C5.8 15.5 4.9 15.4 4.2 15.1 C3.6 12 3.6 8.4 4.2 5.4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg><span class="chat-label">chat</span></button>
+        </div>
+    </header>
+
+    <!-- narrow screens: header -->
+    <header class="phead only-narrow">
+        <div class="phead-in">
+            <a href="/" aria-label="Radio Brodo, home"><img src="css/pictures/logo-gold.svg" alt="" width="62" height="49"></a>
+            <span class="grow"></span>
+            <button class="disc when-live" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+            <span class="pill pill-live pill-sm when-live"><span class="dot"></span>on air</span>
+            <span class="pill pill-off pill-sm when-off"><span class="dot"></span>off air</span>
+            <button class="ibtn" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat-drawer" aria-label="Open the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 5.4 C8.2 4.4 15.8 4.6 19.8 5.3 C20.6 8.4 20.5 12.4 19.7 15.1 C16.4 15.8 13 15.5 10.6 15.8 L6.3 19.6 L6.9 15.6 C5.8 15.5 4.9 15.4 4.2 15.1 C3.6 12 3.6 8.4 4.2 5.4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg></button>
+            <button class="ibtn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-sheet" aria-label="Open the menu"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M1.5,2.2 C8,1.2 18,2.8 26.5,1.6 M1.8,11.2 C9,10.2 17,12.4 26.2,10.8 M1.5,20 C9,19.4 18,20.8 26.5,19.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path></svg></button>
+        </div>
     </header>
 
     <div id="app-frame" tabindex="-1">
         <main id="home-view" class="page page-home" data-page="home">
-            <section class="hero">
-                <div class="hero-logo">
-                    <img src="css/pictures/logofinal.avif" alt="Radiomantis logo: a red mantis inside a circle" width="1381" height="1381" fetchpriority="high">
-                </div>
-                <div class="hero-text">
-                    <h1 class="hero-lede">community radio from Turin, with resident selectors from São Paulo to Bangalore.</h1>
-                    <section class="up-next" aria-labelledby="up-next-title">
-                        <h2 id="up-next-title" class="section-title">this week</h2>
-                        <ol id="up-next-list" class="up-next-list">
-                            <li class="up-next-empty">loading the schedule…</li>
-                        </ol>
-                        <p id="tz-note" class="up-next-note">Times are in your timezone.</p>
-                    </section>
+            <h1 class="visually-hidden only-narrow">Radio Brodo</h1>
+
+            <!-- wide screens: the logo, the line and the bowl with the show's name floating in it -->
+            <section class="hero only-wide" aria-label="Radio Brodo">
+                <div class="wrap">
+                    <div class="hero-copy">
+                        <h1 class="hero-logo"><img src="css/pictures/logo-gold.svg" alt="Radio Brodo" width="220" height="172" fetchpriority="high"></h1>
+                        <p class="tagline">everything goes<br>in the pot.</p>
+                        <p class="hero-sub">Community web radio from Turin, Italy.<br>Free and independent, always.</p>
+                        <div class="btn-row">
+                            <button class="btn btn-gold when-live" type="button" data-listen aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">listen live</span><span class="l-pause">pause</span></button>
+                            <button class="btn btn-gold when-off" type="button" data-latest aria-pressed="false" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">play the latest set</span><span class="l-pause">close the player</span></button>
+                            <a class="btn btn-line" href="/#schedule">this week's schedule</a>
+                        </div>
+                    </div>
+
+                    <!-- on air -->
+                    <div class="bowl-col when-live">
+                        <svg class="steam" viewBox="0 0 100 90" aria-hidden="true"><path d="M23.0,84.2 L24.3,81.1 L25.4,77.8 L25.9,74.5 L25.8,71.3 L25.2,68.2 L24.2,65.2 L22.7,61.9 L20.8,58.6 L18.8,55.3 L17.1,52.1 L16.1,48.9 L15.9,45.9 L16.7,42.8 L18.5,39.6 L21.1,36.2 L24.0,32.9 L26.9,29.6 L29.2,26.5 L30.6,23.5 L30.8,22.0"></path><path d="M47.0,83.9 L47.8,79.9 L49.9,76.3 L52.0,72.6 L53.3,68.6 L54.1,64.5 L54.7,60.6 L55.1,56.7 L54.4,52.6 L52.6,48.8 L50.0,45.0 L47.4,41.2 L45.0,37.3 L43.2,33.4 L42.4,29.4 L42.9,25.5 L44.7,21.6 L47.2,17.6 L50.4,13.5 L53.8,9.7 L55.6,7.9"></path><path d="M75.6,84.0 L75.9,81.0 L75.9,77.8 L76.6,74.3 L78.5,71.4 L80.9,68.7 L82.7,65.7 L83.4,62.5 L83.3,59.4 L82.5,56.2 L80.7,53.2 L78.2,50.2 L75.7,47.1 L73.6,43.7 L71.7,40.8 L69.9,37.9 L69.5,34.4 L71.7,31.3 L75.3,29.0 L79.0,26.3 L80.6,24.6"></path></svg>
+                        <div class="bowl">
+                            <span class="bowl-shadow" aria-hidden="true"></span>
+                            <div class="broth" id="hero-letters" aria-hidden="true">
+                            <span class="bubble" style="width: 10px; height: 10px; left: 69%; top: 59%; animation-delay: -0.82s"></span>
+                            <span class="bubble" style="width: 8px; height: 8px; left: 20%; top: 83%; animation-delay: -2.66s"></span>
+                            <span class="bubble" style="width: 6px; height: 6px; left: 74%; top: 40%; animation-delay: -2.13s"></span>
+                            <span class="bubble" style="width: 10px; height: 10px; left: 53%; top: 71%; animation-delay: -1.63s"></span>
+                            <span class="bubble" style="width: 9px; height: 9px; left: 46%; top: 82%; animation-delay: -3.19s"></span>
+                            <span class="bubble" style="width: 5px; height: 5px; left: 21%; top: 77%; animation-delay: -0.35s"></span>
+                            </div>
+                            <span class="rim" aria-hidden="true"></span>
+                            <button class="disc" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+                        </div>
+                        <div class="bowl-info">
+                            <span class="pill pill-live tilt-l"><span class="dot"></span>on air</span>
+                            <p class="show" data-fill="title"></p>
+                            <p class="meta" data-fill="meta"></p>
+                        </div>
+                    </div>
+
+                    <!-- off air -->
+                    <div class="bowl-col when-off">
+                        <div class="bowl">
+                            <span class="bowl-shadow" aria-hidden="true"></span>
+                            <div class="broth" aria-hidden="true">
+                                <span class="letter" style="left: 70.6%; top: 64.1%; font-size: 42px; font-size: 8.75cqi; --r: -13deg">B</span>
+                                <span class="letter" style="left: 22.6%; top: 54.8%; font-size: 42px; font-size: 8.75cqi; --r: 1deg">R</span>
+                                <span class="letter" style="left: 66.5%; top: 26.1%; font-size: 40px; font-size: 8.33cqi; --r: -20deg">O</span>
+                                <span class="letter" style="left: 44.4%; top: 77.4%; font-size: 42px; font-size: 8.75cqi; --r: 6deg">D</span>
+                                <span class="letter" style="left: 33.0%; top: 29.4%; font-size: 38px; font-size: 7.92cqi; --r: -20deg">O</span>
+                            </div>
+                            <span class="rim" aria-hidden="true"></span>
+                        </div>
+                        <div class="bowl-info">
+                            <span class="pill pill-off tilt-l"><span class="dot"></span>off air</span>
+                            <p class="show">the broth is resting</p>
+                            <p class="meta" data-fill="next"></p>
+                            <p class="meta" data-fill="countdown"></p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section class="latest" aria-labelledby="latest-title">
-                <div class="section-head">
-                    <h2 id="latest-title" class="section-title">latest transmissions</h2>
-                    <a href="/past-shows" class="text-link">full archive</a>
+            <!-- narrow screens: what's on air -->
+            <section class="ponair only-narrow" aria-label="On air">
+                <div class="pwrap">
+                    <div class="oncard rb rb-lg">
+                        <div class="oncard-top">
+                            <div class="pbowl">
+                                <svg class="steam-sm when-live" viewBox="0 0 100 90" aria-hidden="true"><path d="M23.0,84.2 L24.3,81.1 L25.4,77.8 L25.9,74.5 L25.8,71.3 L25.2,68.2 L24.2,65.2 L22.7,61.9 L20.8,58.6 L18.8,55.3 L17.1,52.1 L16.1,48.9 L15.9,45.9 L16.7,42.8 L18.5,39.6 L21.1,36.2 L24.0,32.9 L26.9,29.6 L29.2,26.5 L30.6,23.5 L30.8,22.0"></path><path d="M47.0,83.9 L47.8,79.9 L49.9,76.3 L52.0,72.6 L53.3,68.6 L54.1,64.5 L54.7,60.6 L55.1,56.7 L54.4,52.6 L52.6,48.8 L50.0,45.0 L47.4,41.2 L45.0,37.3 L43.2,33.4 L42.4,29.4 L42.9,25.5 L44.7,21.6 L47.2,17.6 L50.4,13.5 L53.8,9.7 L55.6,7.9"></path><path d="M75.6,84.0 L75.9,81.0 L75.9,77.8 L76.6,74.3 L78.5,71.4 L80.9,68.7 L82.7,65.7 L83.4,62.5 L83.3,59.4 L82.5,56.2 L80.7,53.2 L78.2,50.2 L75.7,47.1 L73.6,43.7 L71.7,40.8 L69.9,37.9 L69.5,34.4 L71.7,31.3 L75.3,29.0 L79.0,26.3 L80.6,24.6"></path></svg>
+                                <div class="prim"><img id="oncard-img" class="is-logo" src="css/pictures/logo-gold.svg" alt="" width="116" height="116"></div>
+                                <span class="bubble" aria-hidden="true" style="width: 7px; height: 7px; left: 36%; top: 2%; animation-delay: -0.4s"></span>
+                                <span class="bubble" aria-hidden="true" style="width: 5px; height: 5px; left: 54%; top: 0; animation-delay: -1.9s"></span>
+                                <span class="bubble" aria-hidden="true" style="width: 6px; height: 6px; left: 66%; top: 4%; animation-delay: -1.1s"></span>
+                                <button class="disc when-live" type="button" data-listen aria-pressed="false" aria-label="Listen live"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg></button>
+                            </div>
+                            <div class="oncard-meta">
+                                <span class="pill pill-live tilt-l when-live"><span class="dot"></span>on air now</span>
+                                <span class="pill pill-off tilt-l when-off"><span class="dot"></span>off air</span>
+                                <span class="date" data-fill="date"></span>
+                            </div>
+                        </div>
+                        <h2 class="oncard-h" data-fill="headline">Radio Brodo</h2>
+                        <p class="with" data-fill="with"></p>
+                        <div class="btn-row">
+                            <button class="btn btn-gold when-live" type="button" data-listen aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">listen live</span><span class="l-pause">pause</span></button>
+                            <button class="btn btn-gold when-off" type="button" data-latest aria-pressed="false" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">play the latest set</span><span class="l-pause">close the player</span></button>
+                            <a class="btn btn-line" href="/#schedule">this week's schedule</a>
+                        </div>
+                    </div>
                 </div>
-                <div id="latest-shows" class="shows-grid shows-grid--latest"></div>
+            </section>
+
+            <div class="checks checks-a" aria-hidden="true"></div>
+
+            <!-- this week's schedule and about -->
+            <section class="menuabout" aria-label="This week's schedule and about Radio Brodo">
+                <div class="wrap">
+                    <div class="menu-col">
+                        <div class="menu-card rb rb-lg" id="schedule">
+                            <h2 class="scribble" id="schedule-h">this week's schedule</h2>
+                            <p class="range" id="schedule-range"></p>
+                            <div id="schedule-list">
+                                <p class="empty">Loading the schedule&hellip;</p>
+                                <noscript><p class="empty">Turn on JavaScript to see the schedule.</p></noscript>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-col">
+                        <div class="about-inner">
+                            <img src="css/pictures/dj-green.svg" alt="Two Radio Brodo DJs at the decks, one holding a bowl of broth" width="470" height="336" loading="lazy">
+                            <p>Radio Brodo is a community web radio based in Turin, Italy. It was founded to provide an inclusive space where artists can share their love for music without compromises. Radio Brodo is and will always be free, independent and focused on bringing diverse music to its listeners.</p>
+                            <a class="btn btn-ink btn-sm" href="/about">more about us</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- fresh from the pot: the latest sets -->
+            <section class="fresh" aria-labelledby="latest-title">
+                <div class="wrap">
+                    <div class="sec-head">
+                        <h2 class="scribble" id="latest-title">fresh from the pot</h2>
+                        <a class="btn btn-line btn-sm" href="/past-shows">the whole archive</a>
+                    </div>
+                    <div id="latest-shows" class="shows"></div>
+                    <a class="btn btn-line btn-sm more" href="/past-shows">the whole archive</a>
+                </div>
             </section>
         </main>
     </div>
 
     <footer class="site-footer">
-        <p class="footer-about">Radiomantis is an online community radio, founded in Aarhus in 2025 and now based in Turin.</p>
-        <ul class="footer-links">
-            <li><a href="https://www.instagram.com/radiomantis808" target="_blank" rel="noopener">Instagram</a></li>
-            <li><a href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">Mixcloud</a></li>
-            <li><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">Donate</a></li>
-            <li><a href="mailto:play@radiomantis.com">play@radiomantis.com</a></li>
-        </ul>
+        <div class="wrap">
+            <div class="foot-id">
+                <img src="css/pictures/logo-gold.svg" alt="Radio Brodo" width="96" height="75" loading="lazy">
+                <div>
+                    <p>Radio Brodo is a community web radio based in Turin, Italy.</p>
+                    <p class="credit">Illustrations by @eeka.freaka</p>
+                </div>
+            </div>
+            <div class="foot-links">
+                <ul>
+                    <li data-link="instagram"><a href="https://www.instagram.com/radiomantis808" target="_blank" rel="noopener">Instagram</a></li>
+                    <li data-link="mixcloud"><a href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">Mixcloud</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">Donate</a></li>
+                </ul>
+                <p class="mail"><a data-link="email" href="mailto:play@radiomantis.com">play@radiomantis.com</a></p>
+            </div>
+        </div>
     </footer>
+    </div>
+
+    <!-- narrow screens: the menu -->
+    <div class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+        <div class="sheet-top">
+            <img src="css/pictures/logo-gold.svg" alt="Radio Brodo" width="62" height="49">
+            <button class="ibtn" id="menu-close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+        </div>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                    <li><a href="/">home</a></li>
+                    <li><a href="/#schedule">schedule</a></li>
+                    <li><a href="/residents">residents</a></li>
+                    <li><a href="/past-shows">archive</a></li>
+                    <li><a href="/about">about</a></li>
+                    <li data-link="donate"><a href="https://buymeacoffee.com/radiomantis" target="_blank" rel="noopener">donate</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-gold when-live" type="button" data-listen aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"></rect></svg><span class="l-play">listen live</span><span class="l-pause">pause</span></button>
+    </div>
 
     <!-- Live chat -->
     <aside id="chat-drawer" aria-hidden="true" aria-label="Live chat">
         <div id="chat-header">
             <span id="chat-title">chat</span>
-            <button id="chat-close" type="button" aria-label="Close chat">&times;</button>
+            <button id="chat-close" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
         </div>
         <div id="chat-status">connecting&hellip;</div>
         <div id="chat-log" role="log" aria-live="polite"></div>
@@ -109,21 +272,23 @@
             <form id="chat-nick-form" autocomplete="off">
                 <label for="chat-nick-input">pick a name to chat</label>
                 <input id="chat-nick-input" type="text" maxlength="24" placeholder="your name">
-                <button type="submit">join</button>
+                <button class="btn btn-gold" type="submit">join</button>
             </form>
         </div>
     </aside>
 
-    <!-- Show player: Mixcloud's classic widget, docked; outside #app-frame so it keeps playing -->
+    <!-- Archive player: Mixcloud's widget, docked at the bottom while a set plays -->
     <div id="mc-dock" class="mc-dock" hidden>
-        <div class="mc-dock-inner">
-            <iframe id="mc-frame" title="Mixcloud player" src="about:blank" allow="autoplay" loading="lazy"></iframe>
-            <button id="mc-dock-close" class="mc-dock-close" type="button" aria-label="Close player">&times;</button>
+        <div class="wrap mc-dock-inner">
+            <p class="mc-dock-title"><span class="pill pill-rep pill-sm">from the archive</span> <b id="mc-dock-label" aria-live="polite"></b></p>
+            <div class="mc-dock-player"><iframe id="mc-frame" title="Mixcloud player" src="about:blank" allow="autoplay; encrypted-media"></iframe></div>
+            <a class="mc-dock-link" id="mc-dock-link" href="https://www.mixcloud.com/radiomantis/" target="_blank" rel="noopener">open on Mixcloud &#8599;</a>
+            <button class="ibtn" id="mc-dock-close" type="button" aria-label="Close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2,4.6 C9,9 14,14.6 18.8,19.2 M18.6,4.8 C14,9.6 9.4,14 5,19.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
         </div>
-        <span id="mc-dock-label" class="visually-hidden" aria-live="polite"></span>
     </div>
 
-    <audio id="radio-stream" src="/listen/radiomantis/radio.mp3" preload="none"></audio>
-    <script src="javascript/script.js?v=20261204-1"></script>
+    <!-- the live stream; its address is SETTINGS.stream in javascript/script.js -->
+    <audio id="radio-stream" preload="none"></audio>
+    <script src="javascript/script.js?v=20261205-1"></script>
 </body>
 </html>

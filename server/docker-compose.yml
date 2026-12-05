@@ -3,11 +3,14 @@ version: '3.8'
 services:
   chat:
     build: .
+    # Kept from the Radio Mantis days: Nginx Proxy Manager forwards /chat to this name.
+    # If you rename it, change the /chat location in NPM too.
     container_name: radiomantis-chat
     restart: unless-stopped
     environment:
-      # Set the real token in server/.env on the VPS (not committed), e.g.
+      # Set the real values in server/.env on the VPS (not committed), e.g.
       #   CHAT_ADMIN_TOKEN=some-long-random-string
+      #   CHAT_ALLOWED_ORIGINS=https://radiobrodo.com,https://www.radiobrodo.com
       - CHAT_ADMIN_TOKEN=${CHAT_ADMIN_TOKEN:-}
       - CHAT_ALLOWED_ORIGINS=${CHAT_ALLOWED_ORIGINS:-https://radiomantis.com,https://www.radiomantis.com}
       - CHAT_HOST=0.0.0.0

@@ -1,7 +1,7 @@
 {
-  "name": "radiomantis-chat",
+  "name": "radiobrodo-chat",
   "version": "1.0.0",
-  "description": "Tiny self-hosted WebSocket chat for the Radiomantis radio site.",
+  "description": "Tiny self-hosted WebSocket chat for the Radio Brodo radio site.",
   "license": "MIT",
   "private": true,
   "main": "chat.js",

@@ -1,5 +1,5 @@
 /*
- * Radiomantis live chat — a tiny self-hosted WebSocket relay.
+ * Radio Brodo live chat — a tiny self-hosted WebSocket relay.
  *
  * One process, one dependency (`ws`). Keeps the last N messages in memory,
  * mirrored to a small JSON file so a restart doesn't lose recent history.
@@ -12,8 +12,9 @@
  *   CHAT_ADMIN_TOKEN   secret; connect ?token=... to mod  (default: admin disabled)
  *   CHAT_DATA_FILE     history/bans persistence path      (default ./data/chat.json)
  *   CHAT_ALLOWED_ORIGINS  comma-separated page origins allowed to connect
- *                      (default https://radiomantis.com,https://www.radiomantis.com;
- *                       http://localhost and http://127.0.0.1 on any port always work)
+ *                      (default https://radiomantis.com,https://www.radiomantis.com — set the
+ *                       Radio Brodo domain in server/.env; http://localhost and
+ *                       http://127.0.0.1 on any port always work)
  */
 
 'use strict';
@@ -260,7 +261,7 @@ function handleAdminCommand(ws, text) {
   send(ws, { type: 'system', text: `unknown command: /${cmd}` });
 }
 
-console.log(`Radiomantis chat listening on ws://${HOST}:${PORT}/chat`);
+console.log(`Radio Brodo chat listening on ws://${HOST}:${PORT}/chat`);
 console.log(`  admin: ${ADMIN_TOKEN ? 'enabled (token set)' : 'disabled (no CHAT_ADMIN_TOKEN)'}`);
 console.log(`  data:  ${DATA_FILE}`);
 console.log(`  origins: ${ALLOWED_ORIGINS.join(', ')} (+ localhost)`);

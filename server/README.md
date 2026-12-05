@@ -1,4 +1,4 @@
-# Radiomantis chat server
+# Radio Brodo chat server
 
 A tiny self-hosted WebSocket chat relay for the site, the backend for the
 slide-in chat drawer. One process, one dependency (`ws`). It keeps the last 50 messages in
