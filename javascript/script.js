@@ -17,12 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
         stream: '/listen/radiomantis/radio.mp3',
         nowPlaying: '/api/nowplaying/2',
         // Mixcloud account the archive comes from: mixcloud.com/<this>
-        mixcloudUser: 'radiomantis',
+        mixcloudUser: 'radiobrodo',
         links: {
-            instagram: 'https://www.instagram.com/radiomantis808',
-            mixcloud: 'https://www.mixcloud.com/radiomantis/',
-            donate: 'https://buymeacoffee.com/radiomantis',
-            email: 'play@radiomantis.com',
+            instagram: 'https://www.instagram.com/radiobrodo',
+            mixcloud: 'https://www.mixcloud.com/radiobrodo/',
+            donate: 'https://buymeacoffee.com/radiobrodo',
+            email: 'play@radiobrodo.com',
         },
     };
 
