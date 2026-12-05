@@ -35,6 +35,7 @@ footer, the `<audio>` element, the archive player and the chat drawer — lives 
 | Instagram, Mixcloud, donate link, email, stream address, Mixcloud account, sheet, timezone | the `SETTINGS` block at the top of `javascript/script.js` (an empty link hides it everywhere) |
 | Shows | the "Schedule" tab of the Google Sheet: `Date` (YYYY-MM-DD) or `Day` (Monday…), `Start`, `End`, `Show`, `DJ` — times in Italian time |
 | Residents | the "Residents" tab: `Name`, `Slug`, `City`, `Aliases`, `Photo`, `Instagram`, `Mixcloud`, `Bio`. Photos go in `css/pictures/residents/<slug>.avif` |
+| Guests' faces on the schedule | `guests` in `SETTINGS`: their name as written in the sheet's DJ column, and a square photo in `css/pictures/guests/`. Guests don't get a residents page |
 | Colours, fonts, spacing | the tokens at the top of `css/style.css` |
 | Header, menu, footer, chat, player | they're repeated in every page (index, residents, resident, past-shows, about): change all five the same way |
 

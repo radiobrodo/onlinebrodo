@@ -18,6 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
         nowPlaying: '/api/nowplaying/2',
         // Mixcloud account the archive comes from: mixcloud.com/<this>
         mixcloudUser: 'radiobrodo',
+        // Guests: their face shows on the schedule (and on the phone's on-air card while they
+        // play), but they get no page under residents. `name` must match how they're written in
+        // the sheet's DJ column (capitals and accents don't matter); add other spellings in
+        // `aliases`, separated by commas. Photos go in css/pictures/guests/ (square, ~400×400).
+        guests: [
+            { name: 'Bobo', photo: 'bobo.jpg' },
+            { name: 'SARA XXX', photo: 'sara-xxx.jpg' },
+        ],
         links: {
             instagram: 'https://www.instagram.com/radiobrodo',
             mixcloud: 'https://www.mixcloud.com/radiobrodo/',
@@ -58,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { Name: 'splenda',     Slug: 'splenda',     City: 'Los Angeles', Aliases: 'splenda, wyd' },
     ];
 
+    const GUESTS = (SETTINGS.guests || []).map(toGuest);
     let archive = [];              // every Mixcloud upload, newest first (cached for the whole visit)
     let archivePromise = null;
     let residents = null;          // normalised resident records
@@ -381,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // The card's picture: the resident hosting, or the logo
         const who = live ? focus : next;
-        const host = who ? hostsOf(`${who.show.DJ || ''} ${who.show.Show || ''}`)[0] : null;
+        const host = who ? facesOf(`${who.show.DJ || ''} ${who.show.Show || ''}`)[0] : null;
         const img = document.getElementById('oncard-img');
         const src = host ? host.photo : LOGO;
         if (img.getAttribute('src') !== src) img.setAttribute('src', src);
@@ -596,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (live || isNext) li.classList.add('rb', live ? 'is-now' : 'is-next');
         if (past) li.classList.add('is-past');
 
-        const photos = hostsOf(`${show.DJ || ''} ${show.Show || ''}`).map((r) => r.photo).slice(0, 2);
+        const photos = facesOf(`${show.DJ || ''} ${show.Show || ''}`).map((r) => r.photo).slice(0, 2);
         if (photos.length) {
             const faces = el('span', 'faces');
             photos.forEach((src) => {
@@ -884,6 +893,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Which residents host this upload / schedule row?
+    function guestsOf(text) {
+        return GUESTS.filter((g) => g.photo && g.aliases.some((a) => containsName(text, a)));
+    }
+    // Everyone with a photo playing in this schedule row: residents first, then guests
+    function facesOf(text) {
+        return [...hostsOf(text), ...guestsOf(text)];
+    }
+    function toGuest(g) {
+        const name = String((g && g.name) || '').trim();
+        const aliases = [name, ...String((g && g.aliases) || '').split(',')].map(normalize).filter(Boolean);
+        const photo = String((g && g.photo) || '').trim();
+        return {
+            name, aliases,
+            photo: !photo ? '' : /^https?:\/\//.test(photo) || photo.includes('/') ? photo : `css/pictures/guests/${photo}`,
+        };
+    }
+
     function hostsOf(text) {
         if (!residents) return [];
         return residents.filter((r) => r.aliases.some((a) => containsName(text, a)));
