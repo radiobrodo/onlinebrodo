@@ -21,12 +21,12 @@ footer, the `<audio>` element, the archive player and the chat drawer — lives 
 
 ### On air or off air
 
-- On a date in the schedule sheet (from the first show until the last one ends) the site is
-  **on air**: the bowl on the home page shows the show playing now (or the next one that day),
-  and the "listen live" buttons appear. It never flips to off air between back-to-back sets.
-- Any other date it's **off air**: "the broth is resting", the next live date and a countdown,
-  and a button that plays the latest set from the archive.
-- If a DJ connects to AzuraCast outside the schedule, the site goes on air with their name.
+- While a show in the schedule sheet is running (from its Start to its End) the site is
+  **on air**: the bowl on the home page shows the show, and the "listen live" buttons appear.
+  A break of up to 30 minutes between two sets still counts as on air, so it doesn't flicker.
+- If a DJ connects to AzuraCast, the site is on air with their name, even outside the schedule.
+- The rest of the time it's **off air**: "the broth is resting", when the next live is (e.g.
+  "today, 19:00") with a countdown, and a button that plays the latest set from the archive.
 
 ## Changing things
 
