@@ -81,6 +81,9 @@ p { margin: 0; }
    <html data-live="true|false"> is set by the script once it knows the schedule; until then
    neither the on-air nor the off-air parts show. <html data-playing> is set while the stream plays. */
 html:not([data-live="true"]) .when-live, html:not([data-live="false"]) .when-off { display: none !important; }
+/* <html data-video="true"> while the Owncast video is live: the stage replaces the bowl and the on-air card */
+html:not([data-video="true"]) .when-video, html[data-video="true"] :is(.hero, .ponair) { display: none !important; }
+html[data-video="true"] h1.visually-hidden.only-narrow { display: block !important; }
 :is([data-listen], [data-key], [data-latest]) .i-pause, :is([data-listen], [data-key], [data-latest]) .l-pause { display: none; }
 :is([data-listen], [data-key], [data-latest])[aria-pressed="true"] :is(.i-play, .l-play) { display: none; }
 :is([data-listen], [data-key], [data-latest])[aria-pressed="true"] .i-pause { display: block; }
@@ -225,6 +228,40 @@ html[data-playing] :is(.steam, .steam-sm) path { animation: waft 2.6s ease-in-ou
 .oncard .with { font-size: 18px; line-height: 1.4; color: var(--panna); }
 .oncard .with:empty { display: none; }
 .oncard .btn-row { gap: 12px; margin-top: 4px; }
+
+/* ---------- live video: the stage (one framed screen, with the show's label under it) ---------- */
+.stage .wrap { padding-block: 40px 64px; }
+.tv { max-width: min(1180px, max(720px, calc((100vh - 250px) * 16 / 9 + 16px))); margin-inline: auto; }
+.tv-frame { padding: 8px; border-radius: 30px; color: var(--pentola); --rb-grain: var(--grain-dark); --rb-fill: var(--panna); --rb-bw: 3px; --rb-ink: var(--ink); --rb-shadow: var(--shadow); --rb-sx: 8px; --rb-sy: 10px; --rb-tilt: -.15deg; }
+.screen { position: relative; isolation: isolate; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 22px; overflow: hidden; background: var(--pentola-deep); color: var(--panna); }
+/* before play: a still from the video, slowly drifting, with a play button */
+.facade { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
+.screen.is-playing .facade { display: none; }
+#facade-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; transform-origin: 52% 34%; animation: drift 26s ease-in-out infinite alternate; }
+#facade-img.is-logo { object-fit: contain; padding: 12% 30%; background: var(--pentola); animation: none; }
+.facade::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 95% at 50% 42%, rgba(15, 46, 33, .15) 45%, rgba(10, 30, 20, .6)); }
+.facade::after { content: ""; position: absolute; inset: -40%; z-index: 1; pointer-events: none; background: var(--grain-light); animation: grain .5s steps(3) infinite; }
+.facade-pill { position: absolute; top: 16px; left: 16px; z-index: 2; }
+.facade .bug { position: absolute; top: 14px; right: 16px; z-index: 2; width: 74px; height: auto; filter: drop-shadow(2px 3px 0 rgba(10, 30, 20, .5)); }
+.facade-ui { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.facade-play { width: 96px; height: 96px; --rb-bw: 3px; --rb-sx: 4px; --rb-sy: 6px; }
+.facade-l { font-family: var(--f-display); font-size: 28px; line-height: 1; color: var(--panna); text-shadow: 2px 3px 0 rgba(10, 30, 20, .55); }
+/* playing: Owncast's own player */
+.player { position: absolute; inset: 0; display: none; background: #000; }
+.screen.is-playing .player { display: block; }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* the label printed on the frame under the video */
+.cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 16px 14px 10px 10px; }
+.cap-show { flex: 1 1 380px; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.cap-faces:empty { display: none; }
+.cap .ava { width: 64px; height: 64px; }
+.cap .faces .ava + .ava { margin-left: -24px; }
+.cap-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cap-k { font: 500 13px/1.4 var(--f-mono); color: var(--ink-cream); }
+.cap-k:empty, .cap-by:empty { display: none; }
+.cap-h { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 1.1rem + 1.4vw, 42px); line-height: 1.05; color: var(--pentola); overflow-wrap: anywhere; }
+.cap-by { font-size: 16px; line-height: 1.4; color: var(--pentola); }
+.cap-btns { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ---------- the chequered strip ---------- */
 .checks { position: relative; height: 96px; background: var(--pentola); }
@@ -373,6 +410,8 @@ html[data-playing] :is(.steam, .steam-sm) path { animation: waft 2.6s ease-in-ou
 #chat-drawer.needs-nick #chat-nick-gate { display: block; }
 
 /* ---------- motion ---------- */
+@keyframes drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.13) translate(-1.6%, 1.2%); } }
+@keyframes grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-6%, 4%); } 66% { transform: translate(5%, -5%); } 100% { transform: translate(-3%, 7%); } }
 @keyframes float { to { transform: translate(calc(-50% + 5px), calc(-50% - 6px)) rotate(calc(var(--r) + 9deg)); } }
 @keyframes rise { 0% { transform: translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-40px) scale(1); opacity: 0; } }
 @keyframes simmer { 50% { transform: scale(.55); opacity: .5; } }
@@ -400,6 +439,22 @@ html[data-playing] :is(.steam, .steam-sm) path { animation: waft 2.6s ease-in-ou
   body { font-size: 16px; line-height: 1.55; }
   html[data-dock] body { padding-bottom: 128px; }
   .checks { height: 60px; }
+  .stage .wrap { padding: 18px max(16px, env(safe-area-inset-right, 0px)) 30px max(16px, env(safe-area-inset-left, 0px)); }
+  .tv-frame { padding: 6px; border-radius: 22px; --rb-sx: 5px; --rb-sy: 7px; }
+  .screen { border-radius: 16px; }
+  .facade-pill { top: 10px; left: 10px; gap: 6px; padding: 2px 10px 2px 8px; font-size: 12px; line-height: 1.4; }
+  .facade .bug { top: 10px; right: 12px; width: 46px; }
+  .facade-play { width: 64px; height: 64px; }
+  .facade-ui { gap: 8px; }
+  .facade-l { font-size: 21px; }
+  .cap { gap: 14px; padding: 14px 8px 6px 6px; }
+  .cap-show { flex-basis: 100%; gap: 12px; }
+  .cap .ava { width: 52px; height: 52px; }
+  .cap .faces .ava + .ava { margin-left: -20px; }
+  .cap-k { font-size: 12px; }
+  .cap-h { font-size: 28px; }
+  .cap-by { font-size: 15px; }
+  .cap-btns { gap: 10px; }
   .checks-a { margin: 18px 0 34px; }
   .menuabout { background: none; }
   .menuabout::before, .menuabout::after { display: none; }
@@ -458,7 +513,7 @@ html[data-playing] :is(.steam, .steam-sm) path { animation: waft 2.6s ease-in-ou
   .mc-dock-player { order: 3; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .letter.float, .pill-live .dot, html[data-playing] .bubble, html[data-playing] :is(.steam, .steam-sm) path { animation: none; }
+  #facade-img, .facade::after, .letter.float, .pill-live .dot, html[data-playing] .bubble, html[data-playing] :is(.steam, .steam-sm) path { animation: none; }
   :is(.cover, .resident-frame) img { transition: none; }
   .show:hover .cover img, .resident:hover .resident-frame img { transform: rotate(var(--tilt, 0deg)); }
   #chat-drawer { transition: none; }

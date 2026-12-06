@@ -18,6 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
         nowPlaying: '/api/nowplaying/2',
         // Mixcloud account the archive comes from: mixcloud.com/<this>
         mixcloudUser: 'radiobrodo',
+        // Live video from Owncast (see video/README.md). page: Owncast's address, for the player.
+        // status: the address on this site that Nginx Proxy Manager forwards to Owncast's
+        // /api/status. Set page to '' to switch the video off.
+        video: {
+            page: 'https://video.radiobrodo.com',
+            status: '/owncast-status',
+        },
         // Guests: their face shows on the schedule (and on the phone's on-air card while they
         // play), but they get no page under residents. `name` must match how they're written in
         // the sheet's DJ column (capitals and accents don't matter); add other spellings in
@@ -81,6 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let liveState = { live: null, current: null, next: null, streamer: '' };
     let azuracastLive = null;      // { name } while a DJ is connected to AzuraCast, else null
     let azuracastChecked = false;
+    let videoLive = false;         // is Owncast showing a live video?
+    let videoTitle = '';           // the stream title set in Owncast
     let shownPath = location.pathname + location.search;   // the page #app-frame is showing
     let scheduleInView = false;    // home page: is this week's schedule on screen?
     let scheduleObserver = null;
@@ -225,6 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!t) return;
         let n;
         if (t.closest('[data-listen]')) { toggleLive(); return; }
+        if (t.closest('[data-watch]')) { startVideo(); return; }
         if ((n = t.closest('[data-key]'))) {
             const key = n.dataset.key;
             if (dockedKey && dockedKey === key) closeDock();
@@ -255,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!audioStream) return;
         if (audioStream.paused) {
             pauseArchived(); // one thing at a time
+            stopVideo();
             // Re-attach the stream URL right BEFORE playing to guarantee the live edge
             audioStream.src = SETTINGS.stream;
             audioStream.load();
@@ -287,11 +298,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // The site is "on air" only:
     //  - while a show in the schedule sheet is running (from its Start to its End), or
-    //  - while a DJ is connected to AzuraCast (even outside the schedule).
+    //  - while a DJ is connected to AzuraCast (even outside the schedule), or
+    //  - while the Owncast video is live.
     // A short break between two sets (up to SET_BREAK_MS) still counts as on air, so the
     // site doesn't flicker between back-to-back shows. The rest of the time it's "off air",
     // with when the next live is and a countdown.
     async function updateRadioData() {
+        await Promise.all([checkAzuracast(), checkVideo()]);
+        azuracastChecked = true;
+        renderStrip();
+    }
+
+    async function checkAzuracast() {
         try {
             const response = await fetch(SETTINGS.nowPlaying, { cache: 'no-store' });
             const radioData = await response.json();
@@ -301,8 +319,21 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error("Couldn't fetch radio data.", error);
             azuracastLive = null;
         }
-        azuracastChecked = true;
-        renderStrip();
+    }
+
+    // Is the Owncast video live? Any problem counts as "no video".
+    async function checkVideo() {
+        const video = SETTINGS.video || {};
+        if (!video.page || !video.status) { videoLive = false; return; }
+        try {
+            const response = await fetch(video.status, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const status = await response.json();
+            videoLive = status.online === true;
+            videoTitle = String(status.streamTitle || '').trim();
+        } catch (error) {
+            videoLive = false;
+        }
     }
 
     function renderStrip() {
@@ -316,16 +347,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const scheduleKnown = !!scheduleFetchedAt || scheduleError;
 
         let live;
-        if (azuracastLive || current || inBreak) live = true;
+        if (azuracastLive || videoLive || current || inBreak) live = true;
         else if (scheduleKnown && azuracastChecked) live = false;
         else live = null;  // still loading: show neither on air nor off air yet
 
         const next = live ? (inBreak ? startingSoon : null) : (upcoming.find((o) => !o.live) || null);
-        liveState = { live, current, next, streamer: azuracastLive ? azuracastLive.name : '' };
+        const streamer = (azuracastLive && azuracastLive.name) || (videoLive ? (videoTitle || SETTINGS.name) : '');
+        liveState = { live, current, next, streamer };
 
         const root = document.documentElement;
         if (live === null) root.removeAttribute('data-live');
         else root.dataset.live = String(live);
+        root.dataset.video = String(videoLive);
+        if (!videoLive) stopVideo();
 
         // Off air. Only stop a listener's stream once we actually know the
         // schedule (so a slow or failed sheet never cuts anyone off).
@@ -368,6 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const { live, current, next, streamer } = liveState;
         if (live === null || !document.getElementById('oncard-img')) return;
         const focus = live ? (current || (streamer ? null : next)) : null;
+        renderStage(focus);
 
         if (live) {
             const title = focus ? showTitle(focus.show) : (streamer || SETTINGS.name);
@@ -397,6 +432,63 @@ document.addEventListener('DOMContentLoaded', () => {
         img.alt = host ? host.name : '';
         img.classList.toggle('is-logo', !host);
         renderCountdown();
+    }
+
+    // Home page, while the video is live: the label under the screen and the still before play
+    function renderStage(focus) {
+        if (!videoLive || !document.getElementById('video-player')) return;
+        const { current, streamer } = liveState;
+        fill('stage-when', current ? `on air now · ${hm(current.start)} – ${hm(current.end)}` : 'live from the studio');
+        fill('stage-title', focus ? showTitle(focus.show) : (streamer || SETTINGS.name));
+        fill('stage-by', focus && focus.show.Show && focus.show.DJ ? `w/ ${focus.show.DJ}` : '');
+
+        const people = focus ? facesOf(`${focus.show.DJ || ''} ${focus.show.Show || ''}`).slice(0, 2) : [];
+        const faces = document.getElementById('stage-faces');
+        const sig = people.map((r) => r.photo).join('|');
+        if (faces && faces.dataset.sig !== sig) {
+            faces.dataset.sig = sig;
+            faces.textContent = '';
+            people.forEach((r) => {
+                const img = el('img', 'ava');
+                img.src = r.photo; img.alt = ''; img.width = 64; img.height = 64;
+                faces.appendChild(img);
+            });
+        }
+
+        // A still from the live video, refreshed every minute; the logo if there isn't one yet
+        const still = document.getElementById('facade-img');
+        const src = `${SETTINGS.video.page}/thumbnail.jpg?t=${Math.floor(Date.now() / 60000)}`;
+        if (still && still.dataset.src !== src) {
+            still.dataset.src = src;
+            still.onerror = () => { still.onerror = null; still.src = LOGO; still.classList.add('is-logo'); };
+            still.onload = () => { if (!still.src.endsWith(LOGO)) still.classList.remove('is-logo'); };
+            still.src = src;
+        }
+    }
+
+    // Load Owncast's player in the screen (only when someone presses play), and stop
+    // the radio stream and the archive player so there's one sound at a time.
+    function startVideo() {
+        const box = document.getElementById('video-player');
+        if (!box || !videoLive) return;
+        pauseLive();
+        pauseArchived();
+        if (!box.firstChild) {
+            const frame = el('iframe');
+            frame.src = `${SETTINGS.video.page}/embed/video?autoplay=always`;
+            frame.title = `${SETTINGS.name}: live video`;
+            frame.allow = 'autoplay; fullscreen; picture-in-picture';
+            frame.allowFullscreen = true;
+            frame.referrerPolicy = 'origin';
+            box.appendChild(frame);
+        }
+        box.closest('.screen').classList.add('is-playing');
+    }
+    function stopVideo() {
+        const box = document.getElementById('video-player');
+        if (!box || !box.firstChild) return;
+        box.textContent = '';
+        box.closest('.screen').classList.remove('is-playing');
     }
 
     function renderCountdown() {
@@ -1172,6 +1264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dock || !frame || !show.key) { if (show.url) window.open(show.url, '_blank', 'noopener'); return; }
 
         pauseLive();
+        stopVideo();
         frame.src = 'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&mini=1&autoplay=1&feed='
             + encodeURIComponent(show.key);
         frame.title = `Mixcloud player: ${show.name || ''}`;

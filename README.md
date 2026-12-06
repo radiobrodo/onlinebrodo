@@ -13,6 +13,8 @@ backend. The pages are served straight from disk, the streaming/broadcast side l
   which is also the source of truth for live show/DJ names. Residents come from its "Residents" tab.
 - **Archive** — fetched from the Mixcloud API, played in a player docked at the bottom.
 - **Chat** — a self-hosted WebSocket server in [`server/`](server/).
+- **Live video** — [Owncast](https://owncast.online), plus a relay that also sends each video
+  stream to Mixcloud Live and its sound to AzuraCast. Set up in [`video/`](video/README.md).
 
 Navigation is a lightweight SPA: clicking an internal link swaps the `#app-frame` element via
 `history.pushState` instead of a full reload, so the live stream, the archive player and the chat
@@ -25,6 +27,8 @@ footer, the `<audio>` element, the archive player and the chat drawer — lives 
   **on air**: the bowl on the home page shows the show, and the "listen live" buttons appear.
   A break of up to 30 minutes between two sets still counts as on air, so it doesn't flicker.
 - If a DJ connects to AzuraCast, the site is on air with their name, even outside the schedule.
+- While the Owncast video is live, the site is on air too, and the home page swaps the bowl
+  (and the phone's on-air card) for a video screen with the show's name under it.
 - The rest of the time it's **off air**: "the broth is resting", when the next live is (e.g.
   "today, 19:00") with a countdown, and a button that plays the latest set from the archive.
 
@@ -36,6 +40,7 @@ footer, the `<audio>` element, the archive player and the chat drawer — lives 
 | Shows | the "Schedule" tab of the Google Sheet: `Date` (YYYY-MM-DD) or `Day` (Monday…), `Start`, `End`, `Show`, `DJ` — times in Italian time |
 | Residents | the "Residents" tab: `Name`, `Slug`, `City`, `Aliases`, `Photo`, `Instagram`, `Mixcloud`, `Bio`. Photos go in `css/pictures/residents/<slug>.avif` |
 | Guests' faces on the schedule | `guests` in `SETTINGS`: their name as written in the sheet's DJ column, and a square photo in `css/pictures/guests/`. Guests don't get a residents page |
+| Live video address, or switching it off | `SETTINGS.video` in `javascript/script.js` (`page: ''` turns it off) |
 | Colours, fonts, spacing | the tokens at the top of `css/style.css` |
 | Header, menu, footer, chat, player | they're repeated in every page (index, residents, resident, past-shows, about): change all five the same way |
 
@@ -53,6 +58,7 @@ javascript/script.js                            everything: SETTINGS, player, on
                                                 archive, residents, SPA nav, and the chat client
 manifest.json                                   PWA manifest
 server/                                         the live-chat WebSocket backend (see its README)
+video/                                          Owncast + the stream relay for live video (see its README)
 .github/workflows/deploy.yaml                   deploy on push to main
 ```
 

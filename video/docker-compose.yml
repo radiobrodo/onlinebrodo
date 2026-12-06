@@ -1,0 +1,49 @@
+# Radio Brodo video: Owncast plus the "ingest" that DJs stream to from OBS.
+#
+#   OBS ──RTMP──▶ ingest (port 1935) ──┬─▶ Owncast ──▶ video.radiobrodo.com (website player)
+#                                      ├─▶ Mixcloud Live (same video, untouched)
+#                                      └─▶ AzuraCast, as a live DJ (sound only, for the radio stream)
+#
+# Set up once: copy .env.example to .env, fill it in, then from this folder run
+#   docker compose up -d --build
+#   docker compose exec ingest owncast-setup
+# Full steps: README.md in this folder.
+
+services:
+  owncast:
+    image: owncast/owncast:0.3.0
+    container_name: radiobrodo-owncast
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Rome
+    volumes:
+      - ./owncast-data:/app/data
+    # No published ports. Nginx Proxy Manager reaches the web page on proxy_network
+    # (video.radiobrodo.com -> radiobrodo-owncast:8080), and video only arrives from the ingest.
+    networks:
+      - proxy_network
+      - video
+
+  ingest:
+    build: ./ingest
+    container_name: radiobrodo-ingest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Rome
+      OWNCAST_RTMP_URL: rtmp://owncast:1935/live
+      OWNCAST_ADMIN_URL: http://owncast:8080
+    ports:
+      - "1935:1935"
+    # lets the ingest reach AzuraCast's DJ port on this same server
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - owncast
+    networks:
+      - video
+
+networks:
+  proxy_network:
+    external: true
+  video: {}
