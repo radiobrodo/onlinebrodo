@@ -21,7 +21,7 @@
     </style>
     <link rel="preload" href="css/fonts/brodino-2.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="css/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=2026120502">
+    <link rel="stylesheet" href="css/style.css?v=2026120601">
     <link rel="icon" href="css/pictures/favicon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="32x32" href="css/pictures/favicon-32.png">
     <link rel="apple-touch-icon" href="css/pictures/apple-touch-icon.png">
@@ -179,6 +179,44 @@
                 </div>
             </section>
 
+            <!-- live video (Owncast): takes the place of the bowl and the on-air card while it's live -->
+            <section class="stage when-video" aria-label="Live video from the studio">
+                <div class="wrap">
+                    <div class="tv">
+                        <div class="tv-frame rb rb-lg">
+                            <div class="screen">
+                                <!-- before play: a still from the video and a play button; the player only loads on click -->
+                                <div class="facade">
+                                    <img id="facade-img" src="css/pictures/logo-gold.svg" alt="" width="1280" height="720">
+                                    <span class="pill pill-live facade-pill"><span class="dot"></span>live</span>
+                                    <img class="bug" src="css/pictures/logo-gold.svg" alt="" width="74" height="58">
+                                    <div class="facade-ui">
+                                        <button class="disc facade-play" type="button" data-watch aria-label="Watch the live video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L18.5 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path></svg></button>
+                                        <p class="facade-l">watch live</p>
+                                    </div>
+                                </div>
+                                <!-- playing: Owncast's player -->
+                                <div class="player" id="video-player"></div>
+                            </div>
+                            <div class="cap">
+                                <div class="cap-show">
+                                    <span class="faces cap-faces" id="stage-faces"></span>
+                                    <div class="cap-txt">
+                                        <p class="cap-k" data-fill="stage-when"></p>
+                                        <h2 class="cap-h" data-fill="stage-title">Radio Brodo</h2>
+                                        <p class="cap-by" data-fill="stage-by"></p>
+                                    </div>
+                                </div>
+                                <div class="cap-btns">
+                                    <button class="btn btn-ink btn-sm" type="button" data-listen aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5 V12 A8 8 0 0 1 20 12 V15.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><rect x="3" y="13.5" width="5" height="7" rx="1.8" fill="currentColor"></rect><rect x="16" y="13.5" width="5" height="7" rx="1.8" fill="currentColor"></rect></svg><span class="l-play">sound only</span><span class="l-pause">pause</span></button>
+                                    <a class="btn btn-ink btn-sm" href="/#schedule">this week's schedule</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <div class="checks checks-a" aria-hidden="true"></div>
 
             <!-- this week's schedule and about -->
@@ -290,6 +328,6 @@
 
     <!-- the live stream; its address is SETTINGS.stream in javascript/script.js -->
     <audio id="radio-stream" preload="none"></audio>
-    <script src="javascript/script.js?v=20261205-5"></script>
+    <script src="javascript/script.js?v=20261206-1"></script>
 </body>
 </html>
